@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>Engine Health Analyzer | AI-Powered Predictive Diagnostics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00fff7;
+      --primary-dark: #00c9ff;
+      --secondary: #ff4d4d;
+      --safe: #44ff66;
+      --dark-bg: #0f0c29;
+      --darker-bg: #080616;
+      --card-bg: rgba(15, 12, 41, 0.7);
+      --text-light: #f0f0f0;
+      --text-dim: #cccccc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      scroll-behavior: smooth;
+      height: 100%;
+      overflow-x: hidden !important;
+      width: 100%;
+      position: relative;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: radial-gradient(ellipse at bottom, var(--darker-bg) 0%, var(--dark-bg) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      -webkit-overflow-scrolling: touch;
+      touch-action: manipulation;
+    }
+
+    /* Prevent body scroll when menu is active */
+    body.menu-open {
+      overflow: hidden !important;
+      position: fixed !important;
+      width: 100% !important;
+    }
+
+    /* Particles Background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(0, 255, 247, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px rgba(0, 255, 247, 0.8));
+    }
+
+    header {
+      width: 100%;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 12, 41, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 255, 247, 0.2);
+      z-index: 100;
+      position: relative;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      z-index: 101;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-icon::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: conic-gradient(transparent 0deg, var(--primary) 180deg, transparent 180deg);
+      animation: rotate 4s linear infinite;
+    }
+
+    .logo-icon::after {
+      content: '';
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      background: var(--dark-bg);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+
+    /* FIXED NAVBAR - Properly hidden off-screen */
+    .navbar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 70%;
+      height: 100vh;
+      transition: right 0.3s ease;
+      background: var(--darker-bg);
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+      border-left: 1px solid rgba(0, 255, 247, 0.2);
+      z-index: 100;
+      display: flex;
+      touch-action: none;
+      will-change: right;
+    }
+
+    .navbar.active {
+      right: 0;
+    }
+
+    .navbar a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      position: relative;
+      transition: all 0.3s ease;
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar a:hover {
+      color: var(--text-light);
+    }
+
+    .navbar a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .navbar a:hover::after {
+      width: 100%;
+    }
+
+    /* Hamburger menu */
+    .hamburger {
+      display: block;
+      cursor: pointer;
+      width: 30px;
+      height: 25px;
+      position: relative;
+      z-index: 101;
+    }
+
+    .hamburger span {
+      display: block;
+      position: absolute;
+      height: 3px;
+      width: 100%;
+      background: var(--primary);
+      border-radius: 3px;
+      opacity: 1;
+      left: 0;
+      transform: rotate(0deg);
+      transition: .25s ease-in-out;
+    }
+
+    .hamburger span:nth-child(1) {
+      top: 0px;
+    }
+
+    .hamburger span:nth-child(2), .hamburger span:nth-child(3) {
+      top: 10px;
+    }
+
+    .hamburger span:nth-child(4) {
+      top: 20px;
+    }
+
+    .hamburger.open span:nth-child(1) {
+      top: 10px;
+      width: 0%;
+      left: 50%;
+    }
+
+    .hamburger.open span:nth-child(2) {
+      transform: rotate(45deg);
+    }
+
+    .hamburger.open span:nth-child(3) {
+      transform: rotate(-45deg);
+    }
+
+    .hamburger.open span:nth-child(4) {
+      top: 10px;
+      width: 0%;
+      left: 50%;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .page-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      margin: 1rem 0 2rem 0;
+      text-align: center;
+      position: relative;
+      width: 100%;
+      padding-bottom: 15px;
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40%;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--primary), transparent);
+    }
+
+    /* FIXED DASHBOARD LAYOUT - NO MORE OVERLAP */
+    .dashboard {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+      grid-template-rows: auto;
+    }
+
+    .form-section, .results-section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid rgba(0, 255, 247, 0.3);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      width: 100%;
+      position: relative;
+    }
+
+    .form-section:hover, .results-section:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+
+    .results-section {
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+
+    .form-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .input-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .input-grid::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    .input-group {
+      margin-bottom: 0.8rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 247, 0.3);
+      border-radius: 6px;
+      color: var(--text-light);
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(0, 255, 247, 0.2);
+    }
+
+    .submit-btn {
+      grid-column: span 2;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--darker-bg);
+      border: none;
+      border-radius: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 201, 255, 0.4);
+    }
+
+    /* Engine Visualization with Animations */
+    .engine-visualization {
+      width: 100%;
+      max-width: 200px;
+      margin: 0 auto 1.5rem auto;
+    }
+
+    .engine-core {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+      background: radial-gradient(circle, rgba(0, 255, 247, 0.1) 0%, rgba(0, 255, 247, 0) 70%);
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite alternate;
+    }
+
+    .engine-core::before {
+      content: '';
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border: 2px solid rgba(0, 255, 247, 0.3);
+      border-radius: 50%;
+      animation: rotate 15s linear infinite;
+    }
+
+    .engine-core::after {
+      content: '';
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border: 2px solid rgba(0, 255, 247, 0.2);
+      border-radius: 50%;
+      animation: rotateReverse 20s linear infinite;
+    }
+
+    .engine-piston {
+      width: 80px;
+      height: 80px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0, 255, 247, 0.4);
+    }
+
+    .engine-piston::before {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: var(--primary);
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0.7;
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    .results-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .result-item {
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .result-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-shadow: 0 0 10px rgba(0, 255, 247, 0.3);
+    }
+    .risk-standby {
+      border: 2px solid #44ff66;             /* bright green */
+      background: rgba(68, 255, 102, 0.13);  /* light green */
+      color: #44ff66;
+      border-radius: 20px;
+      padding: 0.6rem 1.2rem;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 8px 1px rgba(68,255,102,0.07);
+    }
+
+
+    .risk-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+
+    .risk-high {
+      background: rgba(255, 77, 77, 0.2);
+      color: var(--secondary);
+      border: 1px solid rgba(255, 77, 77, 0.4);
+      animation: pulseWarning 1.5s infinite;
+    }
+
+    .risk-low {
+      background: rgba(68, 255, 102, 0.2);
+      color: var(--safe);
+      border: 1px solid rgba(68, 255, 102, 0.4);
+    }
+
+    /* Status messages */
+    .status-message {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .status-warning {
+      background: rgba(255, 77, 77, 0.1);
+      border: 1px solid rgba(255, 77, 77, 0.3);
+      color: var(--secondary);
+    }
+
+    .status-optimal {
+      background: rgba(68, 255, 102, 0.1);
+      border: 1px solid rgba(68, 255, 102, 0.3);
+      color: var(--safe);
+    }
+
+    /* ======================
+       ANIMATIONS
+       ====================== */
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateReverse {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 255, 247, 0.3); }
+      100% { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 255, 247, 0.6); }
+    }
+
+    @keyframes pulseWarning {
+      0% { opacity: 1; text-shadow: 0 0 5px var(--secondary); }
+      50% { opacity: 0.7; text-shadow: 0 0 15px var(--secondary); }
+      100% { opacity: 1; text-shadow: 0 0 5px var(--secondary); }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+    }
+
+    @keyframes floatVariation {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-120vh) translateX(40px); opacity: 0; }
+    }
+
+    /* Desktop layout - override mobile styles with !important */
+    @media (min-width: 769px) {
+      .navbar {
+        position: static !important;
+        right: auto !important;
+        transform: none !important;
+        width: auto !important;
+        height: auto !important;
+        flex-direction: row !important;
+        gap: 2rem !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        justify-content: flex-end !important;
+        touch-action: auto !important;
+      }
+
+      .hamburger {
+        display: none !important;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Responsive adjustments - FIXED MOBILE LAYOUT */
+    @media (max-width: 1200px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .form-section, .results-section {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .submit-btn {
+        grid-column: span 1;
+      }
+
+      .page-title {
+        font-size: 1.8rem;
+        margin: 0.8rem 0;
+      }
+
+      .form-section, .results-section {
+        padding: 1.5rem;
+        min-height: auto;
+      }
+      
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 800px) {
+      .page-title {
+        font-size: 1.8rem;
+        margin: 0.5rem 0 1rem 0;
+      }
+
+      .form-section, .results-section {
+        min-height: 380px;
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background Particles -->
+  <div class="particles" id="particles"></div>
+  
+  <header>
+    <div class="logo">
+      <div class="logo-icon"></div>
+      <div class="logo-text">ENGINE AI</div>
+    </div>
+    
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    
+    <nav class="navbar" id="navbar">
+  <a href="{{ url_for('index') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+  <a href="{{ url_for('analytics') }}"><i class="fas fa-chart-line"></i> Analytics</a>
+  <a href="{{ url_for('project_report') }}"><i class="fas fa-file-contract"></i> Project Report</a>
+  <a href="{{ url_for('support') }}"><i class="fas fa-user-circle"></i> Profile</a>
+</nav>
+
+  </header>
+  
+  <main>
+    <h1 class="page-title">Engine Health Predictive Analysis</h1>
+    
+    <div class="dashboard">
+      <section class="form-section">
+        <h2 class="form-title">
+          <i class="fas fa-cogs"></i> Engine Parameters
+        </h2>
+        <form id="engineForm" action="/" method="POST">
+          <div class="input-grid">
+            <div class="input-group full-width">
+              <label for="engine_name"><i class="fas fa-tag"></i> Engine Name/Model</label>
+              <input type="text" name="engine_name" id="engine_name" placeholder="e.g., Cummins X15-2023" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="engine_rpm"><i class="fas fa-tachometer-alt"></i> Engine RPM</label>
+              <input type="number" step="any" name="engine_rpm" id="engine_rpm" placeholder="2500" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="fuel_flow_rate"><i class="fas fa-gas-pump"></i> Fuel Flow Rate</label>
+              <input type="number" step="any" name="fuel_flow_rate" id="fuel_flow_rate" placeholder="22.5" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="intake_air_temp"><i class="fas fa-wind"></i> Intake Air Temp (°C)</label>
+              <input type="number" step="any" name="intake_air_temp" id="intake_air_temp" placeholder="35.2" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="coolant_temp"><i class="fas fa-temperature-high"></i> Coolant Temp (°C)</label>
+              <input type="number" step="any" name="coolant_temp" id="coolant_temp" placeholder="92.7" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="manifold_pressure"><i class="fas fa-compress-arrows-alt"></i> Manifold Pressure (kPa)</label>
+              <input type="number" step="any" name="manifold_pressure" id="manifold_pressure" placeholder="101.3" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="ambient_temp"><i class="fas fa-thermometer-half"></i> Ambient Temp (°C)</label>
+              <input type="number" step="any" name="ambient_temp" id="ambient_temp" placeholder="25.0" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="engine_load"><i class="fas fa-weight-hanging"></i> Engine Load (%)</label>
+              <input type="number" step="any" name="engine_load" id="engine_load" placeholder="75.5" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="exhaust_temp"><i class="fas fa-fire"></i> Exhaust Temp (°C)</label>
+              <input type="number" step="any" name="exhaust_temp" id="exhaust_temp" placeholder="650.3" required>
+            </div>
+          </div>
+          
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-rocket"></i> ANALYZE ENGINE STATUS
+          </button>
+        </form>
+      </section>
+      
+      <section class="results-section" id="resultsSection">
+        <div class="engine-visualization">
+          <div class="engine-core">
+            <div class="engine-piston"></div>
+          </div>
+        </div>
+        
+        <div class="results-content" id="resultsContent">
+          <div class="result-item">
+            <div class="result-label">SYSTEM READY</div>
+            <div class="result-value">AWAITING INPUT</div>
+          </div>
+          
+          <div class="result-item">
+            <div class="result-label">ENGINE STATUS</div>
+            <div class="risk-indicator risk-standby">
+              <span>⏳</span>
+              <span>STANDBY MODE</span>
+            </div>
+            <div class="status-message status-neutral">
+              Enter engine parameters to begin predictive analysis.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Create animated particles
+  createParticles();
+  
+  // Initialize mobile menu
+  initializeMobileMenu();
+  
+  // Initialize form handling
+  initializeFormHandling();
+  
+  // Initialize input validation
+  initializeInputValidation();
+});
+
+function createParticles() {
+  const particlesContainer = document.getElementById('particles');
+  const particleCount = 80; // Increased to match analytics.html
+  
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
+    
+    // Random size between 1px and 4px
+    const size = Math.random() * 3 + 1;
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    
+    // Random starting position
+    particle.style.left = `${Math.random() * 100}%`;
+    particle.style.top = `${Math.random() * 120}%`;
+    
+    // Random animation duration and delay
+    const duration = Math.random() * 20 + 10;
+    const delay = Math.random() * 5;
+    
+    // Choose between two animation types for variety
+    const animationType = Math.random() > 0.5 ? 'float' : 'floatVariation';
+    particle.style.animation = `${animationType} ${duration}s linear ${delay}s infinite`;
+    
+    // Random opacity for depth effect
+    particle.style.opacity = Math.random() * 0.6 + 0.4;
+    
+    particlesContainer.appendChild(particle);
+  }
+}
+
+function initializeMobileMenu() {
+  const hamburger = document.getElementById('hamburger');
+  const navbar = document.getElementById('navbar');
+  const body = document.body;
+  
+  hamburger.addEventListener('click', function() {
+    this.classList.toggle('open');
+    navbar.classList.toggle('active');
+    
+    if (navbar.classList.contains('active')) {
+      body.classList.add('menu-open');
+    } else {
+      body.classList.remove('menu-open');
+    }
+  });
+  
+  // Close menu when clicking on links
+  navbar.addEventListener('click', function(e) {
+    if (e.target.tagName.toLowerCase() === 'a' || e.target.closest('a')) {
+      hamburger.classList.remove('open');
+      navbar.classList.remove('active');
+      body.classList.remove('menu-open');
+    }
+  });
+  
+  // Close menu when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!navbar.contains(e.target) && !hamburger.contains(e.target)) {
+      if (navbar.classList.contains('active')) {
+        hamburger.classList.remove('open');
+        navbar.classList.remove('active');
+        body.classList.remove('menu-open');
+      }
+    }
+  });
+}
+
+function initializeFormHandling() {
+  const engineForm = document.getElementById('engineForm');
+  const resultsContent = document.getElementById('resultsContent');
+  const resultsSection = document.getElementById('resultsSection');
+  
+  engineForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(engineForm);
+    const engineData = {};
+    
+    for (let [key, value] of formData.entries()) {
+      engineData[key] = parseFloat(value) || value;
+    }
+    
+    // Analyze engine data
+    const analysis = analyzeEngineHealth(engineData);
+    
+    // Update results display
+    updateResultsDisplay(analysis);
+    
+    // Auto-scroll to results with smooth animation
+    setTimeout(() => {
+      resultsSection.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+      
+      // Add a slight delay for mobile to ensure scroll completes
+      if (window.innerWidth < 768) {
+        setTimeout(() => {
+          resultsSection.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }, 500);
+      }
+    }, 100);
+  });
+}
+
+function analyzeEngineHealth(data) {
+  // Simple engine health analysis logic
+  let riskFactors = 0;
+  let warnings = [];
+  
+  // Check RPM
+  if (data.engine_rpm > 3000 || data.engine_rpm < 800) {
+    riskFactors++;
+    warnings.push('RPM outside optimal range');
+  }
+  
+  // Check temperatures
+  if (data.coolant_temp > 100) {
+    riskFactors++;
+    warnings.push('Coolant temperature too high');
+  }
+  
+  if (data.exhaust_temp > 700) {
+    riskFactors++;
+    warnings.push('Exhaust temperature elevated');
+  }
+  
+  if (data.intake_air_temp > 50) {
+    riskFactors++;
+    warnings.push('Intake air temperature high');
+  }
+  
+  // Check engine load
+  if (data.engine_load > 90) {
+    riskFactors++;
+    warnings.push('Engine load critically high');
+  }
+  
+  // Check fuel flow
+  if (data.fuel_flow_rate > 30) {
+    riskFactors++;
+    warnings.push('High fuel consumption detected');
+  }
+  
+  // Determine overall health
+  let performance, riskLevel, statusClass, riskClass;
+  
+  if (riskFactors === 0) {
+    performance = 'EXCELLENT';
+    riskLevel = 'OPTIMAL CONDITION';
+    statusClass = 'status-optimal';
+    riskClass = 'risk-low';
+  } else if (riskFactors <= 2) {
+    performance = 'GOOD';
+    riskLevel = 'LOW RISK';
+    statusClass = 'status-optimal';
+    riskClass = 'risk-low';
+  } else if (riskFactors <= 4) {
+    performance = 'MODERATE';
+    riskLevel = 'MODERATE RISK';
+    statusClass = 'status-warning';
+    riskClass = 'risk-high';
+  } else {
+    performance = 'CRITICAL';
+    riskLevel = 'HIGH RISK';
+    statusClass = 'status-warning';
+    riskClass = 'risk-high';
+  }
+  
+  return {
+    performance,
+    riskLevel,
+    statusClass,
+    riskClass,
+    warnings,
+    engineName: data.engine_name || 'Unknown Engine'
+  };
+}
+
+function updateResultsDisplay(analysis) {
+  const resultsContent = document.getElementById('resultsContent');
+  const engineCore = document.querySelector('.engine-core');
+  const enginePiston = document.querySelector('.engine-piston');
+  
+  // Update engine visualization based on risk level
+  if (analysis.riskClass === 'risk-high') {
+    engineCore.style.animation = 'pulse 0.8s infinite alternate';
+    engineCore.style.boxShadow = '0 0 30px rgba(255, 77, 77, 0.6)';
+    enginePiston.style.borderColor = '#ff4d4d';
+    enginePiston.style.boxShadow = '0 0 25px rgba(255, 77, 77, 0.6)';
+  } else {
+    engineCore.style.animation = 'pulse 2s infinite alternate';
+    engineCore.style.boxShadow = '0 0 25px rgba(0, 255, 247, 0.6)';
+    enginePiston.style.borderColor = '#00fff7';
+    enginePiston.style.boxShadow = '0 0 20px rgba(0, 255, 247, 0.4)';
+  }
+  
+  // Create status message
+  let statusMessage;
+  if (analysis.warnings.length === 0) {
+    statusMessage = 'Engine operating within normal parameters. No immediate action required.';
+  } else {
+    statusMessage = `${analysis.warnings.length} potential issue(s) detected: ${analysis.warnings.join(', ')}`;
+  }
+  
+  // Update results content
+  resultsContent.innerHTML = `
+    <div class="result-item">
+      <div class="result-label">ENGINE: ${analysis.engineName.toUpperCase()}</div>
+      <div class="result-value">${analysis.performance}</div>
+    </div>
+    
+    <div class="result-item">
+      <div class="result-label">FAILURE RISK ASSESSMENT</div>
+      <div class="risk-indicator ${analysis.riskClass}">
+        <span>${analysis.riskClass === 'risk-high' ? '⚠️' : '✓'}</span>
+        <span>${analysis.riskLevel}</span>
+      </div>
+      <div class="status-message ${analysis.statusClass}">
+        ${statusMessage}
+      </div>
+    </div>
+    
+    <div class="result-item">
+      <div class="result-label">ANALYSIS TIMESTAMP</div>
+      <div class="result-value" style="font-size: 1.2rem;">
+        ${new Date().toLocaleTimeString()}
+      </div>
+    </div>
+  `;
+  
+  // Add fade-in animation to results
+  resultsContent.style.opacity = '0';
+  setTimeout(() => {
+    resultsContent.style.transition = 'opacity 0.5s ease';
+    resultsContent.style.opacity = '1';
+  }, 100);
+}
+
+function initializeInputValidation() {
+  const inputs = document.querySelectorAll('input[type="number"]');
+  
+  inputs.forEach(input => {
+    input.addEventListener('input', function() {
+      // Basic validation feedback
+      if (this.value && (this.validity.rangeUnderflow || this.validity.rangeOverflow)) {
+        this.style.borderColor = '#ff4d4d';
+        this.style.boxShadow = '0 0 0 2px rgba(255, 77, 77, 0.2)';
+      } else {
+        this.style.borderColor = 'rgba(0, 255, 247, 0.3)';
+        this.style.boxShadow = 'none';
+      }
+    });
+    
+    input.addEventListener('focus', function() {
+      this.style.borderColor = '#00fff7';
+      this.style.boxShadow = '0 0 0 2px rgba(0, 255, 247, 0.2)';
+    });
+    
+    input.addEventListener('blur', function() {
+      if (!this.validity.rangeUnderflow && !this.validity.rangeOverflow) {
+        this.style.borderColor = 'rgba(0, 255, 247, 0.3)';
+        this.style.boxShadow = 'none';
+      }
+    });
+  });
+  
+  // Text input validation
+  const textInput = document.getElementById('engine_name');
+  textInput.addEventListener('input', function() {
+    if (this.value.length > 0) {
+      this.style.borderColor = '#00fff7';
+    } else {
+      this.style.borderColor = 'rgba(0, 255, 247, 0.3)';
+    }
+  });
+}
+
+// Utility function for smooth scrolling on older browsers
+function smoothScrollTo(element) {
+  const targetPosition = element.offsetTop - 100; // Offset for header
+  const startPosition = window.pageYOffset;
+  const distance = targetPosition - startPosition;
+  const duration = 800;
+  let start = null;
+  
+  function animation(currentTime) {
+    if (start === null) start = currentTime;
+    const timeElapsed = currentTime - start;
+    const run = ease(timeElapsed, startPosition, distance, duration);
+    window.scrollTo(0, run);
+    if (timeElapsed < duration) requestAnimationFrame(animation);
+  }
+  
+  function ease(t, b, c, d) {
+    t /= d / 2;
+    if (t < 1) return c / 2 * t * t + b;
+    t--;
+    return -c / 2 * (t * (t - 2) - 1) + b;
+  }
+  
+  requestAnimationFrame(animation);
+}
+</script>
+</body>
+</html>
